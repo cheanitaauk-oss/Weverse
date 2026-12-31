@@ -21,19 +21,26 @@ class AlbumResource extends Resource
     {
         return $form
             ->schema([
+                Forms\Components\TextInput::make('title')
+                    ->required()
+                    ->maxLength(255)
+                    ->reactive()
+                    ->afterStateUpdated(
+                        fn($state, callable $set) =>
+                        $set('slug', Str::slug($state))
+                    ),
+
                 Forms\Components\Select::make('artist_id')
                     ->relationship('artist', 'name')
                     ->required()
                     ->searchable()
                     ->preload(),
+                Forms\Components\Select::make('category_id')
+                    ->relationship('category', 'name')
+                    ->searchable()
+                    ->preload()
+                    ->nullable(),
 
-                Forms\Components\TextInput::make('title')
-                    ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn ($state, callable $set) =>
-                        $set('slug', Str::slug($state))
-                    ),
 
                 Forms\Components\TextInput::make('slug')
                     ->required()
@@ -45,7 +52,9 @@ class AlbumResource extends Resource
                     ->columnSpanFull(),
 
                 Forms\Components\DatePicker::make('release_date')
-                    ->nullable(),
+                    ->date(),
+
+
 
                 Forms\Components\Toggle::make('is_preorder')
                     ->default(false),
@@ -67,9 +76,10 @@ class AlbumResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('artist.name')->sortable()->searchable(),
                 Tables\Columns\TextColumn::make('title')->sortable()->searchable(),
-                Tables\Columns\TextColumn::make('release_date')->date()->sortable(),
+                Tables\Columns\TextColumn::make('description')->limit(50)->default('N/A'),
+                Tables\Columns\TextColumn::make('release_date')->date()->sortable()->placeholder('N/A'),
                 Tables\Columns\IconColumn::make('is_preorder')->boolean(),
-                Tables\Columns\BadgeColumn::make('status')
+                Tables\Columns\TextColumn::make('status')
                     ->colors([
                         'success' => 'published',
                         'warning' => 'draft',
